@@ -1,0 +1,24 @@
+model	topic_id	keywords
+BT01	0	ms | pueblo | poltica | alemania | guerra | tambin | movimiento | alemn | lucha | slo
+BT01	1	toms | teresa | haba | ms | sabina | tena | qu | franz | vida | hombre
+BT01	2	odiseo | as | telmaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa
+BT01	3	winston | haba | ms | partido | obrien | slo | julia | poda | tena | aos
+BT01	4	sofa | haba | ms | hilde | tambin | qu | alberto | madre | slo | mundo
+BT02	0	ms | pueblo | poltica | alemania | guerra | tambin | movimiento | alemn | lucha | slo
+BT02	1	toms | teresa | haba | ms | sabina | tena | qu | franz | vida | hombre
+BT02	2	odiseo | as | telmaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa
+BT02	3	winston | haba | ms | partido | obrien | slo | julia | poda | tena | aos
+BT02	4	sofa | haba | ms | hilde | tambin | qu | alberto | madre | slo | mundo
+LDA	0	sofía | es | había | también | hilde | madre | alberto | estaba | vez | muy
+LDA	1	había | era | tomás | winston | estaba | tenía | dijo | teresa | ya | vez
+LDA	2	es | también | ser | sofía | vida | hombre | ha | era | puede | decir
+LDA	3	es | estado | guerra | pueblo | partido | era | fue | sólo | ser | ya
+LDA	4	odiseo | así | ya | dioses | palacio | telémaco | casa | zeus | pretendientes | tierra
+NMF	0	madre | perro | carta | decir | casa | día | postal | jardín | cumpleaños | padre
+NMF	1	dios | así | palacio | pretendiente | hijo | casa | nave | padre | decir | tierra
+NMF	2	judío | partido | movimiento | político | organización | pueblo | deber | nacional | social | lucha
+NMF	3	cara | poder | hacer | mirar | volver | dolor | ver | momento | vez | hora
+NMF	4	poder | decir | también | humano | conciencia | naturaleza | vida | persona | existir | ejemplo
+NMF	5	mujer | cuerpo | amor | sueño | hombre | desnudo | decir | madre | hacer | amante
+NMF	6	redactor | decir | policía | firmar | artículo | escribir | declaración | doctor | gente | texto
+NMF	7	guerra | alemán | ejército | pueblo | frente | nación | deber | política | paz | enemigo
