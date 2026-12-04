@@ -1,6 +1,6 @@
 {
   "calculate_probabilities": false,
-  "language": "english",
+  "language": "multilingual",
   "low_memory": false,
   "min_topic_size": 10,
   "n_gram_range": [

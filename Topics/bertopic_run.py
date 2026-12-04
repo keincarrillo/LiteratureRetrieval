@@ -83,6 +83,7 @@ def build_model(min_cluster_size: int) -> BERTopic:
     )
 
     return BERTopic(
+        language="multilingual",
         embedding_model=None,
         umap_model=umap_model,
         hdbscan_model=hdbscan_model,

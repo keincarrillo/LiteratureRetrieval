@@ -3,18 +3,18 @@
   "checkpoint_embeddings": "BAAI/bge-m3",
   "corpus_sha256": "81f787be62000b44d8a9b39cd971e3e2d4a8011124922e0b7d4fd3f26c2494c0",
   "hardware": {
-    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "platform": "macOS-27.3-arm64-arm-64bit",
     "machine": "arm64",
     "processor": "arm",
-    "python": "3.11.15"
+    "python": "3.12.16"
   },
   "versions": {
     "bertopic": "0.16.4",
     "umap-learn": "0.5.9.post2",
     "hdbscan": "0.8.40",
-    "numpy": "2.4.6",
+    "numpy": "2.5.5",
     "scikit-learn": "1.7.2",
-    "pandas": "3.0.6",
+    "pandas": "3.1.1",
     "gensim": "4.4.0"
   },
   "experiments": [
@@ -24,7 +24,7 @@
       "n_topics": 5,
       "n_outliers": 0,
       "outlier_rate": 0.0,
-      "duration_seconds": 2.8896,
+      "duration_seconds": 4.614,
       "model_saved_as": "safetensors"
     },
     {
@@ -33,7 +33,7 @@
       "n_topics": 5,
       "n_outliers": 0,
       "outlier_rate": 0.0,
-      "duration_seconds": 0.5472,
+      "duration_seconds": 0.8829,
       "model_saved_as": "safetensors"
     }
   ]
