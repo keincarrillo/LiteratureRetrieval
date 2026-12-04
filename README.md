@@ -626,3 +626,35 @@ Se eligió `BT01` como configuración representativa porque `BT01` y `BT02` gene
 1. **Alineación obra–tópico por embeddings de pasaje completo:** Al representar fragmentos largos (~530 palabras) con `BAAI/bge-m3` conservando nombres propios, UMAP+HDBSCAN separa principalmente las 5 obras (con solo 6 pasajes filosóficos de *El mundo de Sofía* reasignados a los tópicos `0` y `1`). A diferencia de `NMF` (`k=8`, sin `PROPN`), no subdivide escenas o subtemas internos dentro de una misma novela.
 2. **Invarianza entre `BT01` y `BT02`:** Cambiar `min_cluster_size` de `10` a `20` con `n_neighbors=15` y `n_components=5` no modifica los clusters ni produce outliers, porque la densidad de los 5 bloques en el espacio UMAP supera ambos umbrales.
 3. **Comparabilidad parcial frente a Stage II:** Las diferencias de normalización (`N2` en LDA, `N4` lematizada en NMF y texto crudo con `STOP_WORDS` en BERTopic) reducen la elegibilidad de `LDA` (`0/5`) y `NMF` (`2/8`) al evaluarlos con un vocabulario común sin lematizar.
+
+---
+
+## 5. Etapa III: Interfaz CLI integrada ([interfaz.py](interfaz.py))
+
+Integra en una sola interfaz de línea de comandos la recuperación léxica de la Etapa I (`tfidf_unigram`), la recuperación semántica de la Etapa III (`BAAI/bge-m3`), el modelado de temas BERTopic (`BT01`/`BT02` con nombres manuales y detección de outliers `-1`) y los resultados de la Etapa II (`LDA L43`, `NMF N19`, `K-Means K38`, `Agglomerative A23`).
+
+### Comandos disponibles
+
+```bash
+# Modo interactivo (menú con las 5 acciones)
+python interfaz.py
+
+# 1. Alternar entre recuperación léxica, semántica o ambas (consulta libre)
+python interfaz.py buscar -m semantico -q "Una sociedad vigilada donde el pensamiento es castigado"
+python interfaz.py buscar -m lexica -q "Una sociedad vigilada donde el pensamiento es castigado"
+python interfaz.py buscar -m ambos -q "Una sociedad vigilada donde el pensamiento es castigado"
+
+# 2. Consultar cualquiera de las 15 consultas del benchmark (Q01–Q15) lado a lado
+python interfaz.py buscar -m ambos --query-id Q13
+
+# 3. Inspeccionar un pasaje: tópico BERTopic, nombre manual, palabras y comparación Etapa II
+python interfaz.py pasaje 281
+python interfaz.py pasaje 481 --modelo BT01
+
+# 4. Mostrar tablas comparativas de recuperación y modelado de temas
+python interfaz.py comparar
+python interfaz.py comparar recuperacion
+python interfaz.py comparar temas
+```
+
+*Nota:* Las búsquedas sobre consultas del benchmark (`--query-id`), la inspección de pasajes (`pasaje`) y las comparaciones (`comparar`) operan directamente sobre los archivos `.tsv` ya generados sin requerir descarga de modelos. Para ejecutar consultas libres (`-q`) en modo `lexica` se requiere el modelo de spaCy (`python -m spacy download es_core_news_lg`), y en modo `semantico` la descarga del checkpoint `BAAI/bge-m3`.
