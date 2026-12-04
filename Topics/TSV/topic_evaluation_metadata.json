@@ -1,0 +1,217 @@
+{
+  "reference_corpus": "literature_raw_corpus.tsv",
+  "reference_documents": 500,
+  "reference_vocabulary_size": 23126,
+  "reference_vectorizer": "CountVectorizer(stop_words=sorted(spacy.es.STOP_WORDS), ngram_range=(1,1), min_df=1)",
+  "eligibility_rule": "10 distinct valid words present in reference dictionary",
+  "versions": {
+    "gensim": "4.4.0",
+    "scikit-learn": "1.7.2",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "spacy": "3.8.18"
+  },
+  "eligibility_diagnostics": {
+    "LDA": [
+      {
+        "topic_index": 0,
+        "valid_count": 4,
+        "eligible": false,
+        "missing_or_filtered": [
+          "es",
+          "había",
+          "también",
+          "estaba",
+          "vez",
+          "muy"
+        ]
+      },
+      {
+        "topic_index": 1,
+        "valid_count": 3,
+        "eligible": false,
+        "missing_or_filtered": [
+          "había",
+          "era",
+          "estaba",
+          "tenía",
+          "dijo",
+          "ya",
+          "vez"
+        ]
+      },
+      {
+        "topic_index": 2,
+        "valid_count": 3,
+        "eligible": false,
+        "missing_or_filtered": [
+          "es",
+          "también",
+          "ser",
+          "ha",
+          "era",
+          "puede",
+          "decir"
+        ]
+      },
+      {
+        "topic_index": 3,
+        "valid_count": 3,
+        "eligible": false,
+        "missing_or_filtered": [
+          "es",
+          "estado",
+          "era",
+          "fue",
+          "sólo",
+          "ser",
+          "ya"
+        ]
+      },
+      {
+        "topic_index": 4,
+        "valid_count": 8,
+        "eligible": false,
+        "missing_or_filtered": [
+          "así",
+          "ya"
+        ]
+      }
+    ],
+    "NMF": [
+      {
+        "topic_index": 0,
+        "valid_count": 8,
+        "eligible": false,
+        "missing_or_filtered": [
+          "decir",
+          "día"
+        ]
+      },
+      {
+        "topic_index": 1,
+        "valid_count": 7,
+        "eligible": false,
+        "missing_or_filtered": [
+          "así",
+          "pretendiente",
+          "decir"
+        ]
+      },
+      {
+        "topic_index": 2,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 3,
+        "valid_count": 6,
+        "eligible": false,
+        "missing_or_filtered": [
+          "poder",
+          "hacer",
+          "ver",
+          "vez"
+        ]
+      },
+      {
+        "topic_index": 4,
+        "valid_count": 7,
+        "eligible": false,
+        "missing_or_filtered": [
+          "poder",
+          "decir",
+          "también"
+        ]
+      },
+      {
+        "topic_index": 5,
+        "valid_count": 8,
+        "eligible": false,
+        "missing_or_filtered": [
+          "decir",
+          "hacer"
+        ]
+      },
+      {
+        "topic_index": 6,
+        "valid_count": 9,
+        "eligible": false,
+        "missing_or_filtered": [
+          "decir"
+        ]
+      },
+      {
+        "topic_index": 7,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      }
+    ],
+    "BT01": [
+      {
+        "topic_index": 0,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 1,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 2,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 3,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 4,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      }
+    ],
+    "BT02": [
+      {
+        "topic_index": 0,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 1,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 2,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 3,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      },
+      {
+        "topic_index": 4,
+        "valid_count": 10,
+        "eligible": true,
+        "missing_or_filtered": []
+      }
+    ]
+  }
+}

@@ -1,24 +1,24 @@
-model	topic_id	keywords
-BT01	0	pueblo | política | alemania | guerra | alemán | movimiento | lucha | nación | nacional | judío
-BT01	1	tomás | teresa | sabina | franz | vida | hombre | amor | mujer | karenin | madre
-BT01	2	odiseo | telémaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa | hombres
-BT01	3	winston | partido | brien | julia | podía | años | parecía | telepantalla | guerra | cara
-BT01	4	sofía | hilde | alberto | madre | mundo | vida | filosofía | naturaleza | hombre | razón
-BT02	0	pueblo | política | alemania | guerra | alemán | movimiento | lucha | nación | nacional | judío
-BT02	1	tomás | teresa | sabina | franz | vida | hombre | amor | mujer | karenin | madre
-BT02	2	odiseo | telémaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa | hombres
-BT02	3	winston | partido | brien | julia | podía | años | parecía | telepantalla | guerra | cara
-BT02	4	sofía | hilde | alberto | madre | mundo | vida | filosofía | naturaleza | hombre | razón
-LDA	0	sofía | es | había | también | hilde | madre | alberto | estaba | vez | muy
-LDA	1	había | era | tomás | winston | estaba | tenía | dijo | teresa | ya | vez
-LDA	2	es | también | ser | sofía | vida | hombre | ha | era | puede | decir
-LDA	3	es | estado | guerra | pueblo | partido | era | fue | sólo | ser | ya
-LDA	4	odiseo | así | ya | dioses | palacio | telémaco | casa | zeus | pretendientes | tierra
-NMF	0	madre | perro | carta | decir | casa | día | postal | jardín | cumpleaños | padre
-NMF	1	dios | así | palacio | pretendiente | hijo | casa | nave | padre | decir | tierra
-NMF	2	judío | partido | movimiento | político | organización | pueblo | deber | nacional | social | lucha
-NMF	3	cara | poder | hacer | mirar | volver | dolor | ver | momento | vez | hora
-NMF	4	poder | decir | también | humano | conciencia | naturaleza | vida | persona | existir | ejemplo
-NMF	5	mujer | cuerpo | amor | sueño | hombre | desnudo | decir | madre | hacer | amante
-NMF	6	redactor | decir | policía | firmar | artículo | escribir | declaración | doctor | gente | texto
-NMF	7	guerra | alemán | ejército | pueblo | frente | nación | deber | política | paz | enemigo
+model	topic_id	keywords	topic_name
+BT01	0	pueblo | política | alemania | guerra | alemán | movimiento | lucha | nación | nacional | judío	Nacionalismo, ideología política y conflicto
+BT01	1	tomás | teresa | sabina | franz | vida | hombre | amor | mujer | karenin | madre	Relaciones amorosas, deseo y dilemas existenciales
+BT01	2	odiseo | telémaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa | hombres	Épica homérica, dioses y regreso de Odiseo
+BT01	3	winston | partido | brien | julia | podía | años | parecía | telepantalla | guerra | cara	Totalitarismo, vigilancia y resistencia en 1984
+BT01	4	sofía | hilde | alberto | madre | mundo | vida | filosofía | naturaleza | hombre | razón	Historia de la filosofía y trama epistolar (Sofía)
+BT02	0	pueblo | política | alemania | guerra | alemán | movimiento | lucha | nación | nacional | judío	Nacionalismo, ideología política y conflicto
+BT02	1	tomás | teresa | sabina | franz | vida | hombre | amor | mujer | karenin | madre	Relaciones amorosas, deseo y dilemas existenciales
+BT02	2	odiseo | telémaco | zeus | dioses | palacio | pretendientes | oh | tierra | casa | hombres	Épica homérica, dioses y regreso de Odiseo
+BT02	3	winston | partido | brien | julia | podía | años | parecía | telepantalla | guerra | cara	Totalitarismo, vigilancia y resistencia en 1984
+BT02	4	sofía | hilde | alberto | madre | mundo | vida | filosofía | naturaleza | hombre | razón	Historia de la filosofía y trama epistolar (Sofía)
+LDA	0	sofía | es | había | también | hilde | madre | alberto | estaba | vez | muy	Diálogos y trama familiar de Sofía
+LDA	1	había | era | tomás | winston | estaba | tenía | dijo | teresa | ya | vez	Narrativa de personajes (Kundera y 1984)
+LDA	2	es | también | ser | sofía | vida | hombre | ha | era | puede | decir	Discurso filosófico y existencial
+LDA	3	es | estado | guerra | pueblo | partido | era | fue | sólo | ser | ya	Estado, guerra y discurso político
+LDA	4	odiseo | así | ya | dioses | palacio | telémaco | casa | zeus | pretendientes | tierra	Épica homérica y regreso de Odiseo
+NMF	0	madre | perro | carta | decir | casa | día | postal | jardín | cumpleaños | padre	Vida doméstica, cartas y entorno familiar
+NMF	1	dios | así | palacio | pretendiente | hijo | casa | nave | padre | decir | tierra	Épica homérica, dioses y palacio
+NMF	2	judío | partido | movimiento | político | organización | pueblo | deber | nacional | social | lucha	Organización política e ideología nacionalista
+NMF	3	cara | poder | hacer | mirar | volver | dolor | ver | momento | vez | hora	Tensión emocional, mirada y sufrimiento físico
+NMF	4	poder | decir | también | humano | conciencia | naturaleza | vida | persona | existir | ejemplo	Reflexión filosófica sobre conciencia y naturaleza
+NMF	5	mujer | cuerpo | amor | sueño | hombre | desnudo | decir | madre | hacer | amante	Amor, cuerpo, intimidad y sueños
+NMF	6	redactor | decir | policía | firmar | artículo | escribir | declaración | doctor | gente | texto	Prensa, policía y conflicto institucional
+NMF	7	guerra | alemán | ejército | pueblo | frente | nación | deber | política | paz | enemigo	Guerra, ejército y política exterior
