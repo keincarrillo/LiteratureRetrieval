@@ -15,3 +15,11 @@ beautifulsoup4
 sentence-transformers==6.3.0
 transformers==5.20.2
 torch==2.14.1
+
+# Etapa III - Topic modeling con BERTopic (Parte 1, Tarea B)
+# Versiones fijadas y verificadas compatibles con numpy>=2.0 y scikit-learn==1.7.2.
+# Nota: gensim==4.4.0 soporta NumPy 2.x (gensim 4.3.3 fuerza numpy<2 y rompe el entorno).
+bertopic==0.16.4
+umap-learn==0.5.9.post2
+hdbscan==0.8.40
+gensim==4.4.0
