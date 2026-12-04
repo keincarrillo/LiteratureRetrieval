@@ -1,0 +1,23 @@
+{
+    "checkpoint": "BAAI/bge-m3",
+    "seed": 42,
+    "batch_size": 4,
+    "device": "cuda",
+    "hardware": "NVIDIA GeForce RTX 4070 Ti",
+    "documents": 500,
+    "embedding_dimension": 1024,
+    "max_seq_length": 8192,
+    "max_document_tokens": 1443,
+    "mean_document_tokens": 779.118,
+    "normalized": true,
+    "chunking": false,
+    "execution_seconds": 20.2266,
+    "corpus_sha256": "81f787be62000b44d8a9b39cd971e3e2d4a8011124922e0b7d4fd3f26c2494c0",
+    "versions": {
+        "sentence-transformers": "6.3.0",
+        "transformers": "5.20.2",
+        "torch": "2.14.1",
+        "numpy": "2.2.6",
+        "pandas": "2.3.3"
+    }
+}
