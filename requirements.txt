@@ -10,3 +10,8 @@ joblib>=1.3.0
 # Conversión de EPUB a texto (tools/epubtxt.py)
 EbookLib
 beautifulsoup4
+
+# Etapa III - Recuperación semántica con BGE-M3
+sentence-transformers==6.3.0
+transformers==5.20.2
+torch==2.14.1

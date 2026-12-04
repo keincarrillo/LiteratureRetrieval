@@ -418,3 +418,128 @@ Para una revision exhaustiva de los disenos, contratos de datos y notas de desar
 - [NLP_PIPELINE.md](docs/NLP_PIPELINE.md): Especificacion del pipeline linguistico.
 - [SPACY_CONSIDERATIONS.md](docs/SPACY_CONSIDERATIONS.md): Analisis de sesgos y limitaciones lematizadoras.
 - [AGENT_NOTES.md](docs/AGENT_NOTES.md): Bitacora de contexto tecnico y decisiones de ingenieria.
+
+---
+
+## 3. Etapa III: Tarea A — Recuperación semántica con embeddings
+
+Esta etapa amplía el sistema de recuperación de información mediante embeddings generados por el modelo Transformer preentrenado **BGE-M3** (`BAAI/bge-m3`). Su propósito es recuperar fragmentos literarios por similitud de significado, además de las coincidencias léxicas utilizadas en la Etapa 1.
+
+### 3.1. Guía de evaluación y entregables
+
+| Requisito | Archivo en el repositorio | Detalles verificables |
+| :--- | :--- | :--- |
+| Generación de embeddings | [Semantic/embeddings.py](Semantic/embeddings.py) | Utiliza los 500 fragmentos del corpus original, sin normalización lingüística ni ajuste fino del modelo. |
+| Embeddings y metadatos | [document_embeddings.npz](Semantic/TSV/document_embeddings.npz) · [embeddings_metadata.json](Semantic/TSV/embeddings_metadata.json) | Matriz de 500 × 1024, identificadores originales, checkpoint, semilla, hardware, versiones y tiempo de ejecución. |
+| Recuperación semántica | [Semantic/retrieval.py](Semantic/retrieval.py) | Codifica la consulta y obtiene los 10 documentos con mayor similitud coseno. |
+| Evaluación y comparación | [Semantic/evaluation.py](Semantic/evaluation.py) | Reutiliza las 15 consultas, los juicios de relevancia y las métricas de la Etapa 1. |
+| Ranking semántico | [embeddings_rankings.tsv](Semantic/TSV/embeddings_rankings.tsv) | 150 resultados: 10 documentos distintos por consulta, con columnas `query_id`, `document_id`, `rank` y `score`. |
+| Comparación por consulta | [retrieval_comparison.tsv](Semantic/TSV/retrieval_comparison.tsv) | 30 registros con P@10, R@10, F1@10, RR y nDCG@10 para BGE-M3 y TF-IDF. |
+| Promedios de evaluación | [retrieval_averages.tsv](Semantic/TSV/retrieval_averages.tsv) | Resultados globales y por nivel de dificultad. |
+| Análisis cualitativo | [Semantic/case_analysis.py](Semantic/case_analysis.py) | Compara rankings, posiciones y fragmentos relevantes de ambos métodos. |
+
+### 3.2. Configuración del experimento
+
+| Parámetro | Valor |
+| :--- | :--- |
+| Modelo preentrenado | `BAAI/bge-m3` |
+| Corpus | `literature_raw_corpus.tsv` |
+| Documentos | 500 |
+| Dimensión del embedding | 1024 |
+| Límite de tokens del modelo | 8192 |
+| Máximo de tokens por fragmento | 1443 |
+| Promedio de tokens por fragmento | 779.118 |
+| Normalización L2 de vectores | Sí |
+| División de fragmentos (chunking) | No |
+| Semilla | 42 |
+| Tamaño de lote | 4 |
+| Hardware utilizado | NVIDIA GeForce RTX 4070 Ti (CUDA) |
+| Tiempo de generación de embeddings | 20.23 s |
+| Modelo léxico de referencia | TF-IDF con unigramas |
+
+Se seleccionó BGE-M3 porque admite fragmentos largos en español sin necesidad de truncar o dividir el texto. Se conserva el contenido original de los documentos, incluyendo las palabras funcionales y la puntuación. Los embeddings se normalizan a norma unitaria, lo que permite calcular la similitud coseno mediante el producto punto.
+
+### 3.3. Estructura de archivos de la Tarea A
+
+```text
+Semantic/
+├── embeddings.py
+├── retrieval.py
+├── evaluation.py
+├── case_analysis.py
+└── TSV/
+    ├── document_embeddings.npz
+    ├── embeddings_metadata.json
+    ├── embeddings_rankings.tsv
+    ├── retrieval_comparison.tsv
+    └── retrieval_averages.tsv
+```
+
+### 3.4. Reproducción del experimento
+
+Ejecutar los siguientes comandos desde la raíz del repositorio y con el entorno virtual activado:
+
+```bash
+# Instalar las dependencias del proyecto
+python -m pip install -r requirements.txt
+
+# Verificar disponibilidad de CUDA (opcional)
+python -c "import torch; print('CUDA:', torch.cuda.is_available())"
+
+# Generar los embeddings de los 500 fragmentos (opcional si ya están guardados)
+python Semantic/embeddings.py
+
+# Ejecutar una consulta semántica
+python Semantic/retrieval.py -q "Una sociedad donde las autoridades vigilan constantemente a sus ciudadanos"
+
+# Evaluar BGE-M3 y compararlo contra TF-IDF
+python -m Semantic.evaluation
+
+# Inspeccionar los tres casos representativos del benchmark
+python Semantic/case_analysis.py
+
+# Consultar un caso individual con fragmentos completos
+python Semantic/case_analysis.py Q13 --full
+```
+
+El modelo se descarga la primera vez que se ejecuta y puede utilizar CPU o GPU. Para ejecutar con CUDA se requiere una instalación de PyTorch compatible con el equipo. Las versiones empleadas en el experimento están documentadas en [embeddings_metadata.json](Semantic/TSV/embeddings_metadata.json).
+
+### 3.5. Resultados del benchmark oficial
+
+Se evalúan las mismas 15 consultas de la Etapa 1 (5 fáciles, 5 medias y 5 difíciles), conservando los identificadores de los documentos y los juicios de relevancia originales de `queries.tsv` y `qrels.tsv`.
+
+Se reutiliza [rankings_tfidf_unigram.tsv](results/benchmark/rankings_tfidf_unigram.tsv) como línea base y [src/benchmark.py](src/benchmark.py) para calcular las métricas con las mismas definiciones. La relevancia binaria considera los juicios mayores que cero, mientras que nDCG@10 utiliza la ganancia graduada.
+
+#### Promedios globales
+
+| Modelo | P@10 | R@10 | F1@10 | MRR | nDCG@10 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **TF-IDF (unigramas)** | **0.3333** | **0.3333** | **0.3333** | **0.5796** | **0.3994** |
+| BGE-M3 | 0.2533 | 0.2533 | 0.2533 | 0.5729 | 0.3336 |
+
+#### Resultados por dificultad
+
+| Dificultad | Modelo | P@10 | R@10 | F1@10 | MRR | nDCG@10 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Fácil | TF-IDF | 0.3800 | 0.3800 | 0.3800 | 0.7500 | 0.4552 |
+| Fácil | BGE-M3 | 0.3200 | 0.3200 | 0.3200 | 0.7000 | 0.4082 |
+| Media | TF-IDF | 0.5400 | 0.5400 | 0.5400 | 0.8667 | 0.6496 |
+| Media | BGE-M3 | 0.3000 | 0.3000 | 0.3000 | 0.6900 | 0.4219 |
+| Difícil | TF-IDF | 0.0800 | 0.0800 | 0.0800 | 0.1222 | 0.0935 |
+| Difícil | **BGE-M3** | **0.1400** | **0.1400** | **0.1400** | **0.3286** | **0.1707** |
+
+TF-IDF obtiene mejores resultados globales y en los niveles fácil y medio. BGE-M3 supera al modelo léxico en todas las métricas del nivel difícil, con un incremento aproximado del 82.6 % en nDCG@10.
+
+### 3.6. Análisis de casos representativos
+
+| Consulta | nDCG@10 TF-IDF | nDCG@10 BGE-M3 | Diferencia (BGE-M3 − TF-IDF) | Interpretación |
+| :--- | ---: | ---: | ---: | :--- |
+| Q02 | 0.2279 | 0.5677 | +0.3398 | BGE-M3 recupera seis documentos relevantes frente a tres de TF-IDF. Posiciona el fragmento 492 en primer lugar, frente al séptimo de TF-IDF. |
+| Q13 | 0.0000 | 0.2681 | +0.2681 | BGE-M3 identifica el episodio de la huida de Odiseo de la cueva de Polifemo (fragmentos 137 y 136, posiciones 4 y 6). TF-IDF no recupera documentos relevantes. |
+| Q07 | 0.6536 | 0.3093 | -0.3443 | TF-IDF posiciona mejor los textos sobre razón y sentidos (fragmentos 255 y 213, posiciones 2 y 3, frente a 6 y 5 en BGE-M3). |
+
+### Conclusión de la Tarea A
+
+El modelo semántico mejora nDCG@10 en 5 consultas, empeora en 9 y mantiene el mismo resultado en 1. La recuperación léxica conserva la ventaja global, especialmente cuando las consultas contienen vocabulario específico. BGE-M3 muestra ventajas cuando existe una diferencia de vocabulario entre la consulta y el fragmento, particularmente en consultas difíciles.
+
+Estos resultados corresponden exclusivamente al benchmark original, que permanece sin modificaciones.
