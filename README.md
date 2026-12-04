@@ -543,3 +543,86 @@ TF-IDF obtiene mejores resultados globales y en los niveles fácil y medio. BGE-
 El modelo semántico mejora nDCG@10 en 5 consultas, empeora en 9 y mantiene el mismo resultado en 1. La recuperación léxica conserva la ventaja global, especialmente cuando las consultas contienen vocabulario específico. BGE-M3 muestra ventajas cuando existe una diferencia de vocabulario entre la consulta y el fragmento, particularmente en consultas difíciles.
 
 Estos resultados corresponden exclusivamente al benchmark original, que permanece sin modificaciones.
+
+---
+
+## 4. Etapa III: Tarea B — Modelado de temas semántico con BERTopic
+
+Esta parte aplica **BERTopic** sobre los 500 fragmentos literarios reutilizando exactamente los embeddings normalizados de `BAAI/bge-m3` generados en la Tarea A ([document_embeddings.npz](Semantic/TSV/document_embeddings.npz)), sin división train/dev/test ni ajuste fino. Se comparan dos configuraciones (`BT01` y `BT02`) frente a los modelos seleccionados de la Etapa II (**LDA `L43`** y **NMF `N19`**).
+
+### 4.1. Guía de evaluación y entregables
+
+| Requisito | Archivo en el repositorio | Detalles verificables |
+| :--- | :--- | :--- |
+| Entrenamiento BERTopic (`BT01`, `BT02`) | [Topics/bertopic_run.py](Topics/bertopic_run.py) | Reutiliza los 500 embeddings BGE-M3 con `language="multilingual"`, `UMAP(seed=42)`, `HDBSCAN(min_samples=5)` y `CountVectorizer` con stopwords en español de spaCy. |
+| Registro de experimentos | [bertopic_experiments.tsv](Topics/TSV/bertopic_experiments.tsv) · [bertopic_run_metadata.json](Topics/TSV/bertopic_run_metadata.json) | Parámetros, hardware (`macOS arm64` / Python `3.12.16`), versiones, tiempos (`4.61 s` en `BT01`, `0.88 s` en `BT02`) y tasas de outliers. |
+| Asignaciones de tópicos | [topic_assignments.tsv](Topics/TSV/topic_assignments.tsv) | 1000 filas (`500` de `BT01` + `500` de `BT02`) con `document_id`, `model`, `topic_id` (incluye soporte para `-1`). |
+| Representaciones y nombres manuales | [topic_representations.tsv](Topics/TSV/topic_representations.tsv) · [bertopic_representative_docs.tsv](Topics/TSV/bertopic_representative_docs.tsv) | 10 unigramas originales por tópico (` \| `) para `BT01`, `BT02`, `LDA` (`L43`) y `NMF` (`N19`), más columna `topic_name` con interpretación manual. |
+| Evaluación comparativa | [Topics/topic_evaluation.py](Topics/topic_evaluation.py) · [topic_comparison.tsv](Topics/TSV/topic_comparison.tsv) · [topic_evaluation_metadata.json](Topics/TSV/topic_evaluation_metadata.json) | Evalúa `C_v`, `NPMI`, diversidad y `outlier_rate` con vocabulario común y regla de elegibilidad de 10 palabras válidas. |
+| Análisis comparativo de pasajes | [topic_passage_cases.tsv](Topics/TSV/topic_passage_cases.tsv) | Compara 6 pasajes representativos y casos límite entre `LDA` (`L43`), `NMF` (`N19`) y `BERTopic` (`BT01`/`BT02`). |
+| Visualizaciones | [Topics/visualize_bertopic.py](Topics/visualize_bertopic.py) · [Topics/figures/](Topics/figures/) | Mapa intertópico y gráfica de barras de puntuación c-TF-IDF para `BT01` (en `.html` interactivo y `.png`). |
+
+### 4.2. Configuración y reproducción
+
+Se mantienen fijos `SEED = 42`, `UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=42)`, `HDBSCAN(min_samples=5, metric="euclidean", prediction_data=True)` y `CountVectorizer(stop_words=sorted(STOP_WORDS), ngram_range=(1, 1))`, variando únicamente `min_cluster_size`: `10` en `BT01` y `20` en `BT02`. Además, se especifica `language="multilingual"` en `BERTopic` para evitar el preprocesamiento solo-ASCII por defecto (`language="english"`), conservando acentos y `ñ` en español.
+
+```bash
+# 1. Entrenar BT01 y BT02 y exportar asignaciones/representaciones
+python Topics/bertopic_run.py
+
+# 2. Evaluar coherencia (C_v, NPMI), diversidad, nombres manuales y 6 casos comparativos
+python Topics/topic_evaluation.py
+
+# 3. Generar mapa intertópico y gráfica de barras de BT01 (HTML y PNG)
+python Topics/visualize_bertopic.py --model BT01
+```
+
+### 4.3. Resultados: comparación Stage II vs. BERTopic
+
+Siguiendo la regla del notebook base, el diccionario de referencia se construye sobre los 500 textos crudos con el mismo `CountVectorizer` (23,126 términos únicos) y un tópico solo es elegible si sus 10 palabras originales son únicas y existen en dicho diccionario:
+
+| Modelo | Tópicos | Elegibles | Coherencia `C_v` | `NPMI` | Diversidad | Tasa de outliers |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **LDA (`L43`)** | 5 | 0 | N/A | N/A | N/A | N/A |
+| **NMF (`N19`)** | 8 | 2 | 0.7378 | 0.0554 | 0.9000 | N/A |
+| **BT01 (`min_cluster_size=10`)** | 5 | 5 | 0.6785 | **0.0819** | **0.9200** | 0.0000 |
+| **BT02 (`min_cluster_size=20`)** | 5 | 5 | 0.6785 | **0.0819** | **0.9200** | 0.0000 |
+
+**Lectura metodológica de elegibilidad y cobertura:**
+* **`LDA (L43)` (`0/5` elegibles → `N/A`):** En la Etapa II utilizó la receta `N2` (filtrado POS sin lista de stopwords ni lematización), por lo que en sus 5 tópicos predominan palabras funcionales/auxiliares (`es`, `había`, `era`, `también`, `ser`, `ya`) excluidas por `STOP_WORDS` en el diccionario de referencia.
+* **`NMF (N19)` (`2/8` elegibles → 25 % de cobertura):** Utilizó `N4` (lematización y eliminación de nombres propios). Solo los tópicos políticos/bélicos (`2` y `7`) conservan 10 palabras válidas en el diccionario de formas superficiales; los otros 6 incluyen lemas como `decir`, `poder`, `hacer`, `ver`, `vez`, `día` (presentes en `STOP_WORDS`) o `pretendiente` (lematizado). Por esa baja cobertura (25 % vs. 100 %), su `C_v` de `0.7378` no es comparable de forma directa con BERTopic.
+* **`BT01` y `BT02` (`5/5` elegibles → 100 % de cobertura):** Ambas configuraciones producen la misma partición de 5 tópicos y 0 outliers (`0.0000`), superando a `NMF` en `NPMI` (`0.0819` vs. `0.0554`) y diversidad (`0.9200` vs. `0.9000`).
+
+### 4.4. Interpretación manual de tópicos (`BT01` / `BT02`)
+
+| ID | Pasajes | Palabras representativas (`c-TF-IDF`) | Nombre manual asignado |
+| :---: | ---: | :--- | :--- |
+| `0` | 104 | `pueblo \| política \| alemania \| guerra \| alemán \| movimiento \| lucha \| nación \| nacional \| judío` | Nacionalismo, ideología política y conflicto |
+| `1` | 102 | `tomás \| teresa \| sabina \| franz \| vida \| hombre \| amor \| mujer \| karenin \| madre` | Relaciones amorosas, deseo y dilemas existenciales |
+| `2` | 100 | `odiseo \| telémaco \| zeus \| dioses \| palacio \| pretendientes \| oh \| tierra \| casa \| hombres` | Épica homérica, dioses y regreso de Odiseo |
+| `3` | 100 | `winston \| partido \| brien \| julia \| podía \| años \| parecía \| telepantalla \| guerra \| cara` | Totalitarismo, vigilancia y resistencia en 1984 |
+| `4` | 94 | `sofía \| hilde \| alberto \| madre \| mundo \| vida \| filosofía \| naturaleza \| hombre \| razón` | Historia de la filosofía y trama epistolar (Sofía) |
+
+### 4.5. Casos comparativos de pasajes (Stage II vs. BERTopic)
+
+| ID | Obra (capítulo) | LDA (`L43`) | NMF (`N19`) | BERTopic (`BT01`/`BT02`) | Resultado y análisis |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **481** | *1984* (Parte Tres, cap. II) | T1 (`0.9962`) | T3 (`0.1045`) | **T3** | **Mejora frente a LDA:** `LDA` fusiona *1984* y Kundera en T1; `BERTopic` aísla el universo distópico en T3, mientras `NMF` capta el subtema de dolor/interrogatorio. |
+| **125** | *La Odisea* (Canto VII) | T4 (`0.7835`) | T1 (`0.1332`) | **T2** | **Equivalencia:** los tres modelos identifican con nitidez el tópico épico homérico por su léxico específico. |
+| **240** | *El mundo de Sofía* (La Edad Media) | T0 (`0.7724`) | T0 (`0.1270`) | **T4** | **Equivalencia positiva:** los tres ubican el pasaje en el entorno familiar y epistolar de Sofía. |
+| **9** | *La insoportable levedad del ser* (Cap. 12) | T1 (`0.6924`) | **T6 (`0.0674`)** | T1 | **Tema minoritario:** `LDA` y `BERTopic` asignan el eje principal de Tomás/Teresa; `NMF` detecta en T6 el subtema de prensa, policía y ocupación rusa. |
+| **281** | *El mundo de Sofía* (Marx) | T2 (`0.5229`) / T3 (`0.475`) | T4 (`0.0916`) / T2 (`0.026`) | **T0** | **Caso ambiguo inter-obra:** `LDA`/`NMF` reflejan la mezcla filosofía + política; `BERTopic` lo mueve de Sofía (`T4`) a `T0` por contenido político-social, aunque el léxico c-TF-IDF de `T0` está dominado por *Mi Lucha*. |
+| **286** | *El mundo de Sofía* (Freud) | T2 (`0.6127`) | T4 (`0.0878`) | **T1** | **Reasignación semántica:** los embeddings acercan el psicoanálisis freudiano (deseo, sueños) al tema psicológico-afectivo de Kundera (`T1`); `LDA` y `NMF` lo conservan en filosofía. |
+
+### 4.6. Visualizaciones (`BT01`)
+
+Se eligió `BT01` como configuración representativa porque `BT01` y `BT02` generan particiones y métricas idénticas. Ambas gráficas están disponibles en [Topics/figures/](Topics/figures/) en versión HTML interactiva y PNG:
+
+![Mapa intertópico BT01](Topics/figures/bt01_intertopic_distance_map.png)
+![Top-10 palabras por tópico BT01](Topics/figures/bt01_topic_barchart.png)
+
+### 4.7. Limitaciones observadas en Tarea B
+
+1. **Alineación obra–tópico por embeddings de pasaje completo:** Al representar fragmentos largos (~530 palabras) con `BAAI/bge-m3` conservando nombres propios, UMAP+HDBSCAN separa principalmente las 5 obras (con solo 6 pasajes filosóficos de *El mundo de Sofía* reasignados a los tópicos `0` y `1`). A diferencia de `NMF` (`k=8`, sin `PROPN`), no subdivide escenas o subtemas internos dentro de una misma novela.
+2. **Invarianza entre `BT01` y `BT02`:** Cambiar `min_cluster_size` de `10` a `20` con `n_neighbors=15` y `n_components=5` no modifica los clusters ni produce outliers, porque la densidad de los 5 bloques en el espacio UMAP supera ambos umbrales.
+3. **Comparabilidad parcial frente a Stage II:** Las diferencias de normalización (`N2` en LDA, `N4` lematizada en NMF y texto crudo con `STOP_WORDS` en BERTopic) reducen la elegibilidad de `LDA` (`0/5`) y `NMF` (`2/8`) al evaluarlos con un vocabulario común sin lematizar.
