@@ -20,7 +20,89 @@ El repositorio está organizado en **tres etapas acumulativas**. Cada etapa reut
 | **2. Etapa 2** | **Pasajes: Clustering (`K-Means`, `Agglomerative`) y Topic Modeling (`LDA`, `NMF`)** | `Passages/` (`split.py`, `normalize.py`, `explore_vocab.py`, `representation.py`, `kmeans.py`, `agglomerative.py`, `lda.py`, `nmf.py`, `results.py`, `interfaz.py`, `Passages/TSV/`) | `python Passages/kmeans.py` (y demás algoritmos)<br>`python Passages/results.py`<br>`python Passages/interfaz.py` |
 | **3. Etapa 3** | **Recuperación semántica (`BGE-M3`), `BERTopic` e interfaz CLI integrada** | **Tarea A:** `Semantic/` (`embeddings.py`, `retrieval.py`, `evaluation.py`, `case_analysis.py`, `Semantic/TSV/`)<br>**Tarea B:** `Topics/` (`bertopic_run.py`, `topic_evaluation.py`, `visualize_bertopic.py`, `Topics/TSV/`, `Topics/models/`, `Topics/figures/`)<br>**CLI unificada:** `interfaz.py` | `python Semantic/embeddings.py`<br>`python -m Semantic.evaluation`<br>`python Topics/bertopic_run.py`<br>`python Topics/topic_evaluation.py`<br>`python interfaz.py` |
 
-> **Nota sobre archivos precalculados:** Los `.tsv`, `.pkl`, `.npz` y modelos de las 3 etapas ya se encuentran generados en el repositorio, por lo que puedes consultar resultados o usar `interfaz.py` / `Passages/interfaz.py` directamente, o bien regenerar cualquier etapa siguiendo los pasos de su sección correspondiente.
+> **Nota sobre archivos precalculados:** Los `.tsv`, `.pkl`, `.npz` y modelos de las 3 etapas ya se encuentran generados en el repositorio, por lo que puedes consultar resultados o usar `interfaz.py` / `Passages/interfaz.py` directamente, o bien regenerar cualquier etapa siguiendo los pasos de abajo.
+
+---
+
+## Guía rápida de ejecución (Etapas 1 → 2 → 3)
+
+Ejecutar todos los comandos desde la raíz del repositorio con el entorno virtual activado (`.venv`) y las dependencias instaladas (`pip install -r requirements.txt` + `python -m spacy download es_core_news_lg`).
+
+### Etapa 1: Cómo ejecutar (Paso a paso)
+
+```bash
+# 1. (Opcional: los TSV ya están generados) Consolidar corpus crudo y normalizar con spaCy
+python main.py --phase1                       # genera literature_raw_corpus.tsv
+python main.py --phase2                       # genera literature_normalized_corpus.tsv
+#    (Atajo para ejecutar Fases 1 y 2 juntas: python main.py --all)
+
+# 2. Probar la normalización lingüística sobre una consulta libre
+python main.py --query "descripcion de una tormenta violenta en alta mar"
+
+# 3. Entrenar las 6 representaciones VSM en models/*.pkl (Opcional: exportar a CSV)
+python -m src.vsm
+python tools/ver_pkl.py models                # omite ceros (usa --completo para matriz entera)
+
+# 4. Consultar el motor de recuperación por similitud coseno (TF-IDF unigramas recomendado)
+python -m src.retrieval -q "¿que relacion tiene la vida y la muerte?"
+python -m src.retrieval -q "el odio y la propaganda en el pueblo" -r frequency -f unigram
+
+# 5. Evaluar el benchmark completo (15 consultas) y generar métricas en results/benchmark/
+python main.py --benchmark
+```
+
+### Etapa 2: Cómo ejecutar (Paso a paso)
+
+```bash
+# 1. (Opcional: los TSV ya están generados) Regenerar partición, normalizaciones (N0-N4),
+#    análisis exploratorio de vocabulario y verificar recetas de vectorización
+python Passages/split.py
+python Passages/normalize.py
+python Passages/explore_vocab.py
+python Passages/representation.py
+
+# 2. Ejecutar los 4 algoritmos (cada uno guarda sus experimentos y figura en Passages/TSV/Results/<algoritmo>/)
+python Passages/kmeans.py
+python Passages/agglomerative.py
+python Passages/lda.py
+python Passages/nmf.py
+
+# 3. Consolidar los resultados de los 4 algoritmos en Passages/TSV/Results/*.tsv
+python Passages/results.py
+
+# 4. Consultar clusters, pesos de temas y métricas en la interfaz CLI de Etapa 2
+python Passages/interfaz.py pasaje 432        # cluster y temas de un pasaje
+python Passages/interfaz.py resumen           # clusters y temas con palabras y pasajes
+python Passages/interfaz.py resumen temas     # solo temas (o: resumen clustering)
+python Passages/interfaz.py metricas          # receta, hiperparámetros y métricas de K38, A23, L43 y N19
+python Passages/interfaz.py                   # menú interactivo
+```
+
+### Etapa 3: Cómo ejecutar (Paso a paso)
+
+```bash
+# 1. (Tarea A - Opcional: document_embeddings.npz ya está generado) Verificar CUDA y generar embeddings BGE-M3
+python -c "import torch; print('CUDA:', torch.cuda.is_available())"
+python Semantic/embeddings.py
+
+# 2. (Tarea A) Probar recuperación semántica, evaluar benchmark vs. TF-IDF e inspeccionar casos
+python Semantic/retrieval.py -q "Una sociedad donde las autoridades vigilan constantemente a sus ciudadanos"
+python -m Semantic.evaluation
+python Semantic/case_analysis.py
+python Semantic/case_analysis.py Q13 --full
+
+# 3. (Tarea B) Entrenar BERTopic (BT01 y BT02), evaluar coherencia/casos y generar gráficas
+python Topics/bertopic_run.py
+python Topics/topic_evaluation.py
+python Topics/visualize_bertopic.py --model BT01
+
+# 4. Consultar todo (Etapas 1, 2 y 3) desde la interfaz CLI integrada
+python interfaz.py                                            # menú interactivo
+python interfaz.py buscar -m ambos --query-id Q13             # consulta del benchmark lado a lado
+python interfaz.py buscar -m ambos -q "sociedad vigilada"     # consulta libre léxica vs. semántica
+python interfaz.py pasaje 281                                 # tópico BERTopic y comparación Etapa 2
+python interfaz.py comparar                                   # tablas comparativas de recuperación y temas
+```
 
 ---
 
@@ -169,7 +251,32 @@ Sistema base de recuperación de información sobre textos literarios basado en 
 - **Código fuente:** `main.py`, `src/corpus.py`, `src/nlp.py`, `src/vsm.py`, `src/retrieval.py`, `src/benchmark.py`, `tools/`
 - **Salidas generadas:** `literature_raw_corpus.tsv`, `literature_normalized_corpus.tsv`, `models/*.pkl`, `rankings.tsv`, `combined_view.tsv`, `results/`
 
-### 1.2. Cómo ejecutar la Etapa 1 (Paso a paso por fases)
+### 1.2. Cómo ejecutar la Etapa 1 (Paso a paso)
+
+Ejecutar los comandos desde la raíz del repositorio con el entorno virtual activado:
+
+```bash
+# 1. (Opcional: los TSV ya están generados) Consolidar corpus crudo y normalizar con spaCy
+python main.py --phase1                       # genera literature_raw_corpus.tsv
+python main.py --phase2                       # genera literature_normalized_corpus.tsv
+#    (Atajo para ejecutar Fases 1 y 2 juntas: python main.py --all)
+
+# 2. Probar la normalización lingüística sobre una consulta libre
+python main.py --query "descripcion de una tormenta violenta en alta mar"
+
+# 3. Entrenar las 6 representaciones VSM en models/*.pkl (Opcional: exportar a CSV)
+python -m src.vsm
+python tools/ver_pkl.py models                # omite ceros (usa --completo para matriz entera)
+
+# 4. Consultar el motor de recuperación por similitud coseno (TF-IDF unigramas recomendado)
+python -m src.retrieval -q "¿que relacion tiene la vida y la muerte?"
+python -m src.retrieval -q "el odio y la propaganda en el pueblo" -r frequency -f unigram
+
+# 5. Evaluar el benchmark completo (15 consultas) y generar métricas en results/benchmark/
+python main.py --benchmark
+```
+
+### 1.3. Cómo funciona cada fase (Fases 1 a 6)
 
 El flujo completo de la Etapa 1 consta de **6 fases secuenciales**, gestionadas desde `main.py` y los módulos de `src/`:
 
@@ -260,7 +367,7 @@ python -m src.benchmark --queries queries.tsv --qrels qrels.tsv --output ranking
   5. `results/benchmark/metrics_by_level.tsv`: promedios por nivel de dificultad — Fácil, Media, Difícil (Tabla 11).
   6. `results/benchmark/rankings_<config>.tsv` y `results/benchmark/combined_view_<config>.tsv`: salidas individuales por configuración.
 
-### 1.3. Resultados del Benchmark (Etapa 1)
+### 1.4. Resultados del Benchmark (Etapa 1)
 
 #### Comparación de configuraciones (Promedios globales)
 
@@ -287,7 +394,7 @@ python -m src.benchmark --queries queries.tsv --qrels qrels.tsv --output ranking
 - En el **nivel medio**, las consultas incluyen términos concretos (nombres propios o conceptos específicos como *Karenin*, *Odiseo*, *pensadores*), alcanzando `MRR = 0.87` y `nDCG@10 = 0.650`.
 - En el **nivel difícil**, el lenguaje metafórico o abstracto provoca vacío semántico (*vocabulary mismatch*), lo que motiva el uso de embeddings en la **Etapa 3**.
 
-### 1.4. Reglas de normalización lingüística (`src/nlp.py`)
+### 1.5. Reglas de normalización lingüística (`src/nlp.py`)
 
 1. **Limpieza de caracteres:** `\n`, `\r`, `\t` y espacios contiguos se reemplazan por un único espacio en blanco.
 2. **Filtrado por categorías sintácticas (POS):**
@@ -372,30 +479,39 @@ La Etapa 3 incorpora modelos neuronales basados en **BGE-M3** (`BAAI/bge-m3`), m
 
 ---
 
-### 3.2. Tarea A — Recuperación semántica con embeddings (`Semantic/`)
+### 3.2. Cómo ejecutar la Etapa 3 (Paso a paso)
 
-Amplía la recuperación de información mediante embeddings densos generados con **BGE-M3** (`BAAI/bge-m3`) sobre los 500 fragmentos originales sin normalización lingüística ni ajuste fino, permitiendo recuperar pasajes por similitud de significado.
-
-#### Cómo ejecutar la Tarea A
-
-Ejecutar desde la raíz del repositorio con el entorno virtual activado:
+Ejecutar los comandos desde la raíz del repositorio con el entorno virtual activado:
 
 ```bash
-# 1. Generar los embeddings de los 500 fragmentos (opcional si document_embeddings.npz ya existe)
+# 1. (Tarea A - Opcional: document_embeddings.npz ya está generado) Verificar CUDA y generar embeddings BGE-M3
+python -c "import torch; print('CUDA:', torch.cuda.is_available())"
 python Semantic/embeddings.py
 
-# 2. Ejecutar una consulta semántica libre
+# 2. (Tarea A) Probar recuperación semántica, evaluar benchmark vs. TF-IDF e inspeccionar casos
 python Semantic/retrieval.py -q "Una sociedad donde las autoridades vigilan constantemente a sus ciudadanos"
-
-# 3. Evaluar BGE-M3 sobre las 15 consultas del benchmark y compararlo contra TF-IDF
 python -m Semantic.evaluation
-
-# 4. Inspeccionar los tres casos representativos del benchmark (Q02, Q13, Q07)
 python Semantic/case_analysis.py
-
-# 5. Consultar un caso individual con fragmentos completos
 python Semantic/case_analysis.py Q13 --full
+
+# 3. (Tarea B) Entrenar BERTopic (BT01 y BT02), evaluar coherencia/casos y generar gráficas
+python Topics/bertopic_run.py
+python Topics/topic_evaluation.py
+python Topics/visualize_bertopic.py --model BT01
+
+# 4. Consultar todo (Etapas 1, 2 y 3) desde la interfaz CLI integrada
+python interfaz.py                                            # menú interactivo
+python interfaz.py buscar -m ambos --query-id Q13             # consulta del benchmark lado a lado
+python interfaz.py buscar -m ambos -q "sociedad vigilada"     # consulta libre léxica vs. semántica
+python interfaz.py pasaje 281                                 # tópico BERTopic y comparación Etapa 2
+python interfaz.py comparar                                   # tablas comparativas de recuperación y temas
 ```
+
+---
+
+### 3.3. Tarea A — Recuperación semántica con embeddings (`Semantic/`)
+
+Amplía la recuperación de información mediante embeddings densos generados con **BGE-M3** (`BAAI/bge-m3`) sobre los 500 fragmentos originales sin normalización lingüística ni ajuste fino, permitiendo recuperar pasajes por similitud de significado.
 
 *Nota:* El modelo `BAAI/bge-m3` se descarga la primera vez que se ejecuta y puede correr en CPU o GPU (CUDA). Las versiones empleadas en el experimento están documentadas en [embeddings_metadata.json](Semantic/TSV/embeddings_metadata.json).
 
@@ -464,24 +580,9 @@ TF-IDF conserva mejores resultados globales y en los niveles fácil y medio; **B
 
 ---
 
-### 3.3. Tarea B — Modelado de temas semántico con BERTopic (`Topics/`)
+### 3.4. Tarea B — Modelado de temas semántico con BERTopic (`Topics/`)
 
 Aplica **BERTopic** sobre los 500 fragmentos literarios reutilizando los embeddings normalizados de `BAAI/bge-m3` generados en la Tarea A ([document_embeddings.npz](Semantic/TSV/document_embeddings.npz)), sin división train/dev/test ni ajuste fino. Se comparan dos configuraciones (`BT01` y `BT02`) frente a los modelos seleccionados de la Etapa 2 (**LDA `L43`** y **NMF `N19`**).
-
-#### Cómo ejecutar la Tarea B
-
-Requiere haber generado previamente [document_embeddings.npz](Semantic/TSV/document_embeddings.npz) en la Tarea A (ya incluido en el repo):
-
-```bash
-# 1. Entrenar BT01 y BT02 y exportar asignaciones/representaciones
-python Topics/bertopic_run.py
-
-# 2. Evaluar coherencia (C_v, NPMI), diversidad, nombres manuales y 6 casos comparativos
-python Topics/topic_evaluation.py
-
-# 3. Generar mapa intertópico y gráfica de barras de BT01 (HTML y PNG)
-python Topics/visualize_bertopic.py --model BT01
-```
 
 #### Guía de evaluación y entregables (Tarea B)
 
@@ -548,11 +649,11 @@ Disponibles en [Topics/figures/](Topics/figures/) en HTML interactivo y PNG:
 
 ---
 
-### 3.4. Interfaz CLI integrada ([interfaz.py](interfaz.py))
+### 3.5. Interfaz CLI integrada ([interfaz.py](interfaz.py))
 
 Integra en una sola herramienta de línea de comandos las **tres etapas**: recuperación léxica de la **Etapa 1** (`tfidf_unigram`), recuperación semántica de la **Etapa 3** (`BAAI/bge-m3`), modelado de temas BERTopic (`BT01`/`BT02` con nombres manuales y detección de outliers `-1`) y resultados de la **Etapa 2** (`LDA L43`, `NMF N19`, `K-Means K38`, `Agglomerative A23`).
 
-#### Cómo ejecutar la interfaz integrada
+#### Referencia completa de comandos (`interfaz.py`)
 
 ```bash
 # Modo interactivo (menú con todas las acciones)
